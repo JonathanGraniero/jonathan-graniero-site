@@ -143,6 +143,8 @@ kflare.dev, www.kflare.dev ──► Cloudflare Worker "kflare-site"  (apps/kfla
 | CI token `kflare-site-ci-deploy`, its SSM copy, the deploy role's read | [`kflare/`](kflare/)                                                      | Terraform              |
 | `contact@` forward rule, the form's inbox (SSM `CONTACT_TO`)           | [`kflare/contact.tf`](kflare/contact.tf)                                  | Terraform              |
 | Email Routing (MX, SPF and DKIM records, other addresses)              | Cloudflare dashboard                                                      | By hand                |
+| kflare's live e2e: CI token `kflare-ci-e2e`, SaaS fallback origin      | [`kflare/e2e.tf`](kflare/e2e.tf)                                          | Terraform              |
+| Cloudflare for SaaS on the zone (needs a payment method)               | Cloudflare dashboard                                                      | By hand                |
 
 ### Shared with kflare's live tests
 
@@ -150,16 +152,18 @@ kflare's live e2e suite runs against the kflare.dev zone. It creates and deletes
 
 - **No zone settings or rulesets in Terraform.** The suite expects every managed transform to be off when it starts, deletes the managed phase's entry point, and uses the one rate limiting rule a Free zone allows. kflare's planned `ZoneSettings` kind will be tested on this zone too. The zone keeps Cloudflare's defaults (Automatic SSL/TLS), and the site sends its own headers. `.dev` is on the HSTS preload list, so browsers only ever use HTTPS.
 - **www is a second custom domain** rather than a redirect rule. Both hosts serve the same page, whose canonical URL is the apex.
+- **Cloudflare for SaaS is on for the suite's `CustomHostname` spec.** Its fallback origin, `saas-fallback.kflare.dev`, is an originless record the suite never touches, and the run's hostnames are never validated. 100 custom hostnames are free; each one beyond costs $0.10 a month.
 
-Move the suite to a zone of its own before managing more of kflare.dev here.
+Move the suite to a zone of its own before managing anything zone-wide here.
 
 ### Token
 
 | Token                   | Scope                                                                                                               | Stored in                                                    |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | `kflare-site-ci-deploy` | Account: Workers Scripts (write). Zone `kflare.dev`: Workers Routes, DNS, SSL and Certificates (write), Zone (read) | SSM `/site/kflare/CLOUDFLARE_CI_TOKEN`, written by Terraform |
+| `kflare-ci-e2e`         | kflare's deploy-guide permissions, plus SSL and Certificates (write) for `CustomHostname`; expires 2027-10-01       | kflare's `CF_API_TOKEN` secret, set by hand                  |
 
-The deploy job reads it through the existing OIDC role, so GitHub stores nothing new. Rotate it with `terraform apply -replace=cloudflare_account_token.ci_deploy`.
+The deploy job reads `kflare-site-ci-deploy` through the existing OIDC role, so GitHub stores nothing new. Rotate it with `terraform apply -replace=cloudflare_account_token.ci_deploy`.
 
 ### Applying Terraform
 
