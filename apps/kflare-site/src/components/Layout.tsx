@@ -1,15 +1,18 @@
+import { useEffect } from 'react';
 import { KFLARE } from '../content.ts';
+import { Icon } from './Icon.tsx';
 import { Logo } from './Logo.tsx';
+import { wireMobileNav } from './menu.ts';
 import { Container, ExternalLink, SiteLink } from './ui.tsx';
 
 const { links } = KFLARE;
 
 // Rooted at /, so they work from the 404 page too.
 const NAV = [
-  { href: '/#resources', label: 'Resources', className: 'hidden md:block' },
-  { href: '/#features', label: 'Features', className: 'hidden md:block' },
-  { href: '/#get-started', label: 'Get started', className: 'hidden sm:block' },
-  { href: '/#roadmap', label: 'Roadmap', className: 'hidden lg:block' },
+  { href: '/#resources', label: 'Resources' },
+  { href: '/#features', label: 'Features' },
+  { href: '/#get-started', label: 'Get started' },
+  { href: '/#roadmap', label: 'Roadmap' },
 ];
 
 export function SkipLink() {
@@ -25,17 +28,19 @@ export function SkipLink() {
 
 /** `current` marks the section the page is in. */
 export function SiteHeader({ current }: { current?: 'docs' }) {
+  useEffect(() => wireMobileNav(document), []);
+
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur">
-      <Container className="flex h-15 items-center justify-between gap-6">
+      <Container className="flex h-15 items-center justify-between gap-4 sm:gap-6">
         <a href="/" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
           <Logo className="size-7" />
           kflare
         </a>
         <nav aria-label="Main">
           <ul className="flex items-center gap-1 text-sm text-dim">
-            {NAV.map(({ href, label, className }) => (
-              <li key={href} className={className}>
+            {NAV.map(({ href, label }) => (
+              <li key={href} className="hidden lg:block">
                 <a href={href} className="rounded-md px-3 py-2 transition-colors hover:text-ink">
                   {label}
                 </a>
@@ -57,6 +62,28 @@ export function SiteHeader({ current }: { current?: 'docs' }) {
               >
                 GitHub
               </ExternalLink>
+            </li>
+            <li className="lg:hidden">
+              <details data-mobile-nav className="relative ml-1">
+                <summary
+                  aria-label="Menu"
+                  className="flex cursor-pointer list-none items-center justify-center rounded-lg border border-line bg-panel p-2 text-ink transition-colors hover:border-dim [&::-webkit-details-marker]:hidden"
+                >
+                  <Icon name="menu" className="size-4" />
+                </summary>
+                <ul className="absolute right-0 mt-2 w-44 rounded-xl border border-line bg-panel p-1.5 shadow-lg">
+                  {NAV.map(({ href, label }) => (
+                    <li key={href}>
+                      <a
+                        href={href}
+                        className="block rounded-md px-3 py-2 text-dim transition-colors hover:bg-accent-soft hover:text-ink"
+                      >
+                        {label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             </li>
           </ul>
         </nav>

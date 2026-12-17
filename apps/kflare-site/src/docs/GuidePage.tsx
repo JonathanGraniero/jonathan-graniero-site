@@ -4,7 +4,7 @@ import remarkGfm from 'remark-gfm';
 import { CodeBlock, type Lang } from '../components/Code.tsx';
 import { ExternalLink } from '../components/ui.tsx';
 import { Breadcrumb } from './DocsLayout.tsx';
-import { headings, type Heading } from './headings.ts';
+import { headings, stripLeadingToc, type Heading } from './headings.ts';
 import { GUIDES, guideLink } from './links.ts';
 import { SOURCE, guideSource, repoUrl } from './reference.ts';
 
@@ -79,7 +79,7 @@ function Contents({ items }: { items: Heading[] }) {
 /** One of kflare's guides, rendered from its markdown at the release the docs describe. */
 export function GuidePage({ name }: { name: keyof typeof GUIDES }) {
   const { file } = GUIDES[name];
-  const source = guideSource(name);
+  const source = stripLeadingToc(guideSource(name));
   const sections = headings(source).filter((h) => h.depth === 2);
   return (
     <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_12rem] xl:gap-10">

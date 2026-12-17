@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { IconName } from '../content.ts';
 
 /** 24px stroke icons, drawn for this site. */
-const PATHS: Record<IconName | 'arrow', ReactNode> = {
+const PATHS: Record<IconName | 'arrow' | 'menu' | 'search', ReactNode> = {
   shield: (
     <>
       <path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6L12 3Z" />
@@ -63,6 +63,13 @@ const PATHS: Record<IconName | 'arrow', ReactNode> = {
     </>
   ),
   arrow: <path d="M7 17 17 7M9 7h8v8" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4 4" />
+    </>
+  ),
 };
 
 export function Icon({ name, className }: { name: keyof typeof PATHS; className?: string }) {

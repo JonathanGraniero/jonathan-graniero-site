@@ -3,7 +3,7 @@ import Markdown from 'react-markdown';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
 import { describe, expect, it } from 'vitest';
-import { headings } from './headings.ts';
+import { headings, stripLeadingToc } from './headings.ts';
 
 const markdown = [
   '# Deploying kflare with Helm',
@@ -38,5 +38,43 @@ describe('headings', () => {
     );
     const rendered = [...html.matchAll(/<h[1-6] id="([^"]+)"/g)].map((m) => m[1]);
     expect(headings(markdown).map((h) => h.id)).toEqual(rendered);
+  });
+});
+
+describe('stripLeadingToc', () => {
+  it('removes a manual anchor-link TOC before the first h2', () => {
+    const doc = [
+      '# Title',
+      '',
+      'Intro text.',
+      '',
+      '- [First](#first)',
+      '  - [Nested](#nested)',
+      '- [Second](#second)',
+      '',
+      '## First',
+      '',
+      'Body.',
+    ].join('\n');
+
+    expect(stripLeadingToc(doc)).toBe(
+      ['# Title', '', 'Intro text.', '', '## First', '', 'Body.'].join('\n'),
+    );
+  });
+
+  it('keeps regular bullet lists and lists after the first h2', () => {
+    const doc = [
+      '# Title',
+      '',
+      '- Regular bullet',
+      '- Another bullet',
+      '',
+      '## First',
+      '',
+      '- [Link](#link)',
+      '- [Other](#other)',
+    ].join('\n');
+
+    expect(stripLeadingToc(doc)).toBe(doc);
   });
 });

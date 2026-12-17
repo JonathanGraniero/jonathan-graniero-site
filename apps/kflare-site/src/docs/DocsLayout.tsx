@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Icon } from '../components/Icon.tsx';
 import { SiteFooter, SiteHeader, SkipLink } from '../components/Layout.tsx';
 import { Container } from '../components/ui.tsx';
 import { AREAS } from '../content.ts';
@@ -32,9 +33,42 @@ const GROUPS: { title: string; links: NavLink[] }[] = [
   })),
 ];
 
+function DocsSearch() {
+  return (
+    <div className="relative" data-docs-search>
+      <div className="relative">
+        <Icon
+          name="search"
+          className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-faint"
+        />
+        <input
+          type="search"
+          placeholder="Search docs…"
+          aria-label="Search documentation"
+          autoComplete="off"
+          data-docs-search-input
+          className="w-full rounded-lg border border-line bg-bg py-1.5 pr-7 pl-8 text-sm text-ink placeholder:text-faint focus:border-accent focus:outline-none"
+        />
+        <kbd
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 right-2 hidden -translate-y-1/2 rounded border border-line px-1 font-mono text-[11px] text-faint lg:inline-block"
+        >
+          /
+        </kbd>
+      </div>
+      <div
+        data-docs-search-results
+        hidden
+        className="mt-2 max-h-80 overflow-y-auto rounded-lg border border-line bg-panel p-1.5 shadow-lg"
+      />
+    </div>
+  );
+}
+
 function DocsNav({ path }: { path: string }) {
   return (
     <nav aria-label="Documentation" className="space-y-6 text-sm">
+      <DocsSearch />
       {GROUPS.map(({ title, links }) => (
         <div key={title}>
           {/* Not a heading: the sidebar comes before the page's h1. */}
