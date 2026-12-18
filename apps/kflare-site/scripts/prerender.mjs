@@ -14,7 +14,9 @@ const PLACEHOLDER = '<!--app-html-->';
 const dist = new URL('../dist/', import.meta.url);
 const serverBuild = new URL('../dist-server/', import.meta.url);
 
-const { render, renderDocs, source } = await import(new URL('entry-server.js', serverBuild).href);
+const { render, renderDocs, source, docsSearchIndex } = await import(
+  new URL('entry-server.js', serverBuild).href
+);
 
 async function template(name) {
   const html = await readFile(new URL(name, dist), 'utf8');
@@ -74,6 +76,7 @@ await writeFile(
 );
 
 await writeFile(new URL('source.json', dist), `${JSON.stringify(source, null, 2)}\n`);
+await writeFile(new URL('docs-search.json', dist), `${JSON.stringify(docsSearchIndex)}\n`);
 
 await rm(serverBuild, { recursive: true, force: true });
 console.log(
